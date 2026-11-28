@@ -210,29 +210,41 @@ async def api_brown():
 
 @app.get("/api/stock")
 async def api_stock(
-    period: str = Query("ALL", pattern="^(ALL|Q1|Q2|Q3|Q4)$"),
+    start_idx: int = Query(0, ge=0, le=364),
+    end_idx: int = Query(364, ge=0, le=364),
     ma: int = Query(7, ge=1, le=30),
     tail: int = Query(8, ge=5, le=20),
 ):
-    if period == "Q1":
-        sub = stock_rows[0:90]
-    elif period == "Q2":
-        sub = stock_rows[90:181]
-    elif period == "Q3":
-        sub = stock_rows[181:273]
-    elif period == "Q4":
-        sub = stock_rows[273:365]
-    else:
-        sub = stock_rows
+    if start_idx > end_idx:
+        start_idx, end_idx = end_idx, start_idx
 
+    sub = stock_rows[start_idx : end_idx + 1]
     close_arr = np.array([r["close"] for r in sub])
     n = len(close_arr)
+
     ma_arr = np.array([
-        np.mean(close_arr[max(0, i - ma + 1): i + 1]) for i in range(n)
+        np.mean(close_arr[max(0, i - ma + 1) : i + 1]) for i in range(n)
     ])
     pct_arr = np.zeros(n)
     if n > 1:
         pct_arr[1:] = ((close_arr[1:] - close_arr[:-1]) / close_arr[:-1]) * 100.0
+
+    # Mô phỏng 150 kịch bản GBM để tính dải 5-95% và 1 đường mô phỏng mẫu
+    if n >= 2:
+        rng = np.random.default_rng(42)
+        log_ret = np.log(close_arr[1:] / close_arr[:-1])
+        sigma = float(np.std(log_ret, ddof=1)) if len(log_ret) > 1 else 0.0
+        z = rng.normal(0.0, 1.0, size=(n - 1, 150))
+        log_paths = np.zeros((n, 150))
+        log_paths[0, :] = np.log(close_arr[0])
+        for t in range(1, n):
+            log_paths[t, :] = log_paths[t - 1, :] + (sigma * 0.5 * z[t - 1, :])
+        paths = np.exp(log_paths)
+        p05 = np.percentile(paths, 5, axis=1)
+        p95 = np.percentile(paths, 95, axis=1)
+        sample_path = paths[:, 1]
+    else:
+        p05 = p95 = sample_path = close_arr
 
     idx_max = int(np.argmax(close_arr))
     idx_min = int(np.argmin(close_arr))
@@ -242,6 +254,7 @@ async def api_stock(
     daily_changes = pct_arr[1:] if n > 1 else np.array([0.0])
 
     return {
+        "all_dates": DATES_VN,
         "kpi": {
             "start_val": round(gia_dau, 0),
             "start_date": sub[0]["date_vn"],
@@ -263,6 +276,9 @@ async def api_stock(
             "high": [round(r["high"], 2) for r in sub],
             "low": [round(r["low"], 2) for r in sub],
             "ma": np.round(ma_arr, 2).tolist(),
+            "p05": np.round(p05, 2).tolist(),
+            "p95": np.round(p95, 2).tolist(),
+            "sample_path": np.round(sample_path, 2).tolist(),
             "pct_daily": np.round(pct_arr, 2).tolist(),
         },
         "table": [
@@ -276,8 +292,18 @@ async def api_stock(
             }
             for r in sub[-tail:]
         ],
+        "full_filtered": [
+            {
+                "Ngay": r["date_vn"],
+                "Gia_dong_cua": round(r["close"], 2),
+                "Gia_mo_cua": round(r["open"], 2),
+                "Gia_cao_nhat": round(r["high"], 2),
+                "Gia_thap_nhat": round(r["low"], 2),
+                "Gia_trung_binh": round(r["mean"], 2),
+            }
+            for r in sub
+        ],
     }
-
 
 @app.get("/api/health")
 async def api_health():
