@@ -314,5 +314,124 @@ tbody tr:nth-child(even) {
   text-align: center;
   padding: 18px 0 28px;
   color: var(--muted);
+  .stock-banner {
+  background: linear-gradient(90deg, #1e3557 0%, #2b4c7e 100%);
+  color: #fff;
+  padding: 13px 18px;
+  border-radius: 7px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.module-box {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: #ffffff;
+}
+
+.module-title {
+  font-weight: 700;
+  color: #1e3557;
+  font-size: 0.94rem;
+  margin-bottom: 10px;
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  align-items: center;
+}
+
+.range-group {
+  min-width: 310px;
+  flex: 1;
+}
+
+.range-badge {
+  color: #1d4ed8;
+  background: #eff6ff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.86rem;
+}
+
+.dual-slider {
+  position: relative;
+  height: 26px;
+  display: flex;
+  align-items: center;
+}
+
+.dual-slider input[type="range"] {
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+  appearance: none;
+  background: transparent;
+}
+
+.dual-slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  background: #93c5fd;
+  border-radius: 4px;
+}
+
+.dual-slider input[type="range"]::-webkit-slider-thumb {
+  pointer-events: auto;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1d4ed8;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  cursor: pointer;
+  margin-top: -5.5px;
+}
+
+.action-btns {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-success {
+  background: #16a34a;
+  color: #fff;
+  border: none;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.btn-warning {
+  background: #f59e0b;
+  color: #fff;
+  border: none;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 0.9rem;
+}
+
+.chk-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
   font-size: 0.85rem;
 }
