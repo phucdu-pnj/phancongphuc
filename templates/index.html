@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo Cuối kỳ Python Nâng cao — Phan Công Phúc</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>ĐỒ ÁN CUỐI KỲ LẬP TRÌNH PYTHON NÂNG CAO</h1>
+        <p class="subtitle">Sinh viên: <strong>Phan Công Phúc</strong> — Lớp: <strong>25CKDL</strong> (MSV: 3110525033) — Khoa Toán - Tin</p>
+      </div>
+      <span class="badge-live">4 Chuyên đề Thực hành</span>
+    </div>
+  </header>
+
+  <nav class="tab-nav">
+    <div class="container tab-buttons">
+      <button class="tab-btn active" data-tab="tab-brown">1. Chuyển động Brown 3D</button>
+      <button class="tab-btn" data-tab="tab-stock">2. Dashboard Cổ phiếu (IpyWidgets)</button>
+      <button class="tab-btn" data-tab="tab-bmi">3. Hồi quy &amp; Dự đoán BMI/Cholesterol</button>
+      <button class="tab-btn" data-tab="tab-macro">4. GDP &amp; Lạm phát Việt Nam</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- ==================== TAB 1: CHUYỂN ĐỘNG BROWN ==================== -->
+    <section id="tab-brown" class="tab-panel active">
+      <div class="card">
+        <h2>Mô phỏng Chuyển động Brown của các hạt bụi trong hộp kín 3D</h2>
+        <p class="desc">
+          Mô phỏng quỹ đạo 3 chiều (XYZ) và 3 mặt phẳng hình chiếu vuông góc (XY, YZ, XZ) của 3 hạt độc lập với hệ số khuếch tán <code>D = 0.55</code>, biên phản xạ trong hộp <code>[-5, 5]³</code>, bước thời gian <code>Δt = 1/30 s</code>.
+        </p>
+
+        <div class="grid-2">
+          <div class="media-box">
+            <h3>Video Hoạt ảnh 3D &amp; Hình chiếu (20 giây, 30 FPS)</h3>
+            <video controls loop muted playsinline class="media-item">
+              <source src="/media/brown_3d.mp4" type="video/mp4" />
+              Trình duyệt không hỗ trợ phát video MP4.
+            </video>
+          </div>
+          <div class="media-box">
+            <h3>Ảnh Quỹ đạo Toàn phần tại t = 20.00s</h3>
+            <img src="/media/quy_dao_cuoi.png" alt="Quỹ đạo cuối chuyển động Brown" class="media-item" />
+          </div>
+        </div>
+
+        <h3 class="mt-20">Bảng Tọa độ Đầu (t = 0.00s) và Cuối (t = 19.97s) trích xuất từ <code>toa_do_brown.csv</code></h3>
+        <div class="table-wrap">
+          <table id="brown-table">
+            <thead>
+              <tr>
+                <th>Hạt</th>
+                <th>Tọa độ ban đầu (X₀, Y₀, Z₀)</th>
+                <th>Tọa độ kết thúc (X, Y, Z)</th>
+                <th>Độ dịch chuyển thẳng Δr</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DASHBOARD CỔ PHIẾU ==================== -->
+    <section id="tab-stock" class="tab-panel">
+      <div class="card">
+        <h2>Bảng điều khiển Phân tích Giá Cổ phiếu <code>abc-28.csv</code> (365 phiên)</h2>
+
+        <div class="controls-bar">
+          <div class="control-group">
+            <label>Chọn nhanh kỳ:</label>
+            <div class="btn-group" id="stock-period-btns">
+              <button type="button" class="pill active" data-period="ALL">Cả năm</button>
+              <button type="button" class="pill" data-period="Q1">Quý 1</button>
+              <button type="button" class="pill" data-period="Q2">Quý 2</button>
+              <button type="button" class="pill" data-period="Q3">Quý 3</button>
+              <button type="button" class="pill" data-period="Q4">Quý 4</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="stock-ma">Đường MA: <strong id="stock-ma-val">7</strong> ngày</label>
+            <input type="range" id="stock-ma" min="1" max="30" value="7" />
+          </div>
+
+          <div class="control-group">
+            <label for="stock-tail">Số dòng bảng: <strong id="stock-tail-val">8</strong></label>
+            <input type="range" id="stock-tail" min="5" max="20" value="8" />
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="stock-kpis"></div>
+
+        <div class="chart-box">
+          <canvas id="stockPriceChart" height="105"></canvas>
+        </div>
+        <div class="chart-box mt-16">
+          <canvas id="stockPctChart" height="55"></canvas>
+        </div>
+
+        <h3 class="mt-20">Bảng số liệu các phiên cuối kỳ đã chọn</h3>
+        <div class="table-wrap">
+          <table id="stock-table">
+            <thead>
+              <tr>
+                <th>Ngày</th>
+                <th>Giá đóng cửa</th>
+                <th>Giá mở cửa</th>
+                <th>Cao nhất ngày</th>
+                <th>Thấp nhất ngày</th>
+                <th>Trung bình ngày</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HỒI QUY & BMI ==================== -->
+    <section id="tab-bmi" class="tab-panel">
+      <div class="card">
+        <h2>Hồi quy Tuyến tính Đa biến &amp; Ứng dụng Dự đoán BMI / Cholesterol (<code>health.csv</code>)</h2>
+
+        <div class="grid-2">
+          <!-- Widget 1: Tính BMI -->
+          <div class="widget-card">
+            <h3>Widget 1: Tính chỉ số BMI &amp; Phân loại Sức khỏe</h3>
+            <div class="form-row">
+              <label>Chiều cao (cm): <strong id="w1-h-val">175</strong> cm</label>
+              <input type="range" id="w1-h" min="120" max="210" step="0.5" value="175" />
+            </div>
+            <div class="form-row">
+              <label>Cân nặng (kg): <strong id="w1-w-val">64</strong> kg</label>
+              <input type="range" id="w1-w" min="35" max="150" step="0.5" value="64" />
+            </div>
+            <div id="w1-result" class="result-box"></div>
+          </div>
+
+          <!-- Widget 2: Dự đoán Cholesterol -->
+          <div class="widget-card">
+            <h3>Widget 2: Dự đoán Cholesterol từ Chiều cao, Cân nặng &amp; Tuổi</h3>
+            <div class="form-grid-3">
+              <div>
+                <label for="w2-h">Chiều cao (cm)</label>
+                <input type="number" id="w2-h" value="175" min="100" max="220" step="0.5" />
+              </div>
+              <div>
+                <label for="w2-w">Cân nặng (kg)</label>
+                <input type="number" id="w2-w" value="64" min="30" max="180" step="0.5" />
+              </div>
+              <div>
+                <label for="w2-age">Tuổi (năm)</label>
+                <input type="number" id="w2-age" value="20" min="18" max="90" step="1" />
+              </div>
+            </div>
+            <button type="button" id="w2-btn" class="btn-primary mt-12">Tính toán &amp; Dự đoán</button>
+            <div id="w2-result" class="result-box mt-12"></div>
+          </div>
+        </div>
+
+        <h3 class="mt-20">So sánh 3 Mô hình Hồi quy Tuyến tính (n = 18 mẫu)</h3>
+        <p class="desc" id="health-corr-text"></p>
+        <div class="table-wrap">
+          <table id="health-models-table">
+            <thead>
+              <tr>
+                <th>Trường hợp</th>
+                <th>Phương trình hồi quy</th>
+                <th>Hệ số xác định R²</th>
+                <th>Sai số RMSE</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="grid-2 mt-20">
+          <div class="chart-box">
+            <canvas id="healthScatterChart" height="160"></canvas>
+          </div>
+          <div class="chart-box">
+            <canvas id="healthPredChart" height="160"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: GDP & LẠM PHÁT VIỆT NAM ==================== -->
+    <section id="tab-macro" class="tab-panel">
+      <div class="card">
+        <h2>So sánh Tăng trưởng GDP và Lạm phát của Việt Nam (1996 – 2024)</h2>
+        <p class="desc" id="macro-summary-text"></p>
+
+        <div class="table-wrap">
+          <table id="macro-stats-table">
+            <thead>
+              <tr>
+                <th>Chỉ tiêu (29 năm)</th>
+                <th>Bình quân năm (%)</th>
+                <th>Độ lệch chuẩn (%)</th>
+                <th>Trung vị (%)</th>
+                <th>Thấp nhất (Năm)</th>
+                <th>Cao nhất (Năm)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="chart-box mt-20">
+          <canvas id="macroLineChart" height="110"></canvas>
+        </div>
+
+        <div class="chart-box mt-20">
+          <canvas id="macroScatterChart" height="95"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Đồ án Cuối kỳ Học phần Lập trình Python Nâng cao — Trường Đại học Sư phạm - Đại học Đà Nẵng
+    </div>
+  </footer>
+
+  <script>
+    // 1. Điều hướng 4 Tab
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // 2. Load dữ liệu Tab 1: Brown
+    async function loadBrown() {
+      const res = await fetch("/api/brown");
+      const data = await res.json();
+      const tbody = document.querySelector("#brown-table tbody");
+      tbody.innerHTML = "";
+      data.initial_positions.forEach((initP, idx) => {
+        const endP = data.final_positions[idx];
+        const dist = Math.hypot(endP.x - initP.x, endP.y - initP.y, endP.z - initP.z);
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>Hạt ${initP.particle_id}</strong></td>
+            <td>(${initP.x.toFixed(3)}, ${initP.y.toFixed(3)}, ${initP.z.toFixed(3)})</td>
+            <td>(${endP.x.toFixed(3)}, ${endP.y.toFixed(3)}, ${endP.z.toFixed(3)})</td>
+            <td>${dist.toFixed(3)}</td>
+          </tr>`;
+      });
+    }
+
+    // 3. Load & cập nhật Tab 2: Cổ phiếu
+    let stockPeriod = "ALL";
+    let stockPriceChart = null;
+    let stockPctChart = null;
+
+    async function loadStock() {
+      const ma = document.getElementById("stock-ma").value;
+      const tail = document.getElementById("stock-tail").value;
+      document.getElementById("stock-ma-val").textContent = ma;
+      document.getElementById("stock-tail-val").textContent = tail;
+
+      const res = await fetch(`/api/stock?period=${stockPeriod}&ma=${ma}&tail=${tail}`);
+      const data = await res.json();
+      const k = data.kpi;
+      const pctColor = k.pct_change >= 0 ? "#15803d" : "#dc2626";
+
+      document.getElementById("stock-kpis").innerHTML = `
+        <div class="kpi-card"><span>Giá đầu kỳ</span><strong>${k.start_val.toLocaleString()}</strong><small>${k.start_date}</small></div>
+        <div class="kpi-card"><span>Giá cuối kỳ</span><strong>${k.end_val.toLocaleString()}</strong><small>${k.end_date}</small></div>
+        <div class="kpi-card"><span>Thay đổi kỳ</span><strong style="color:${pctColor}">${k.pct_change > 0 ? "+" : ""}${k.pct_change}%</strong><small>So với đầu kỳ</small></div>
+        <div class="kpi-card"><span>Cao nhất</span><strong style="color:#15803d">${k.max_val.toLocaleString()}</strong><small>${k.max_date}</small></div>
+        <div class="kpi-card"><span>Thấp nhất</span><strong style="color:#dc2626">${k.min_val.toLocaleString()}</strong><small>${k.min_date}</small></div>
+        <div class="kpi-card"><span>Biến động/ngày</span><strong>${k.volatility}%</strong><small>Độ lệch chuẩn</small></div>
+        <div class="kpi-card"><span>Tăng / Giảm</span><strong>${k.up_days} / ${k.down_days}</strong><small>Tổng ${k.total_days} phiên</small></div>
+      `;
+
+      const tbody = document.querySelector("#stock-table tbody");
+      tbody.innerHTML = data.table.map((r) => `
+        <tr>
+          <td>${r.date_vn}</td>
+          <td><strong>${r.close.toLocaleString()}</strong></td>
+          <td>${r.open.toLocaleString()}</td>
+          <td style="color:#15803d">${r.high.toLocaleString()}</td>
+          <td style="color:#dc2626">${r.low.toLocaleString()}</td>
+          <td>${r.mean.toLocaleString()}</td>
+        </tr>`).join("");
+
+      if (stockPriceChart) stockPriceChart.destroy();
+      stockPriceChart = new Chart(document.getElementById("stockPriceChart"), {
+        type: "line",
+        data: {
+          labels: data.chart.labels,
+          datasets: [
+            { label: "Giá đóng cửa", data: data.chart.close, borderColor: "#1d4ed8", borderWidth: 1.8, pointRadius: 0, tension: 0.1 },
+            { label: `MA ${ma} ngày`, data: data.chart.ma, borderColor: "#f97316", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
+            { label: "Cao nhất ngày", data: data.chart.high, borderColor: "rgba(37,99,235,0.25)", borderWidth: 1, pointRadius: 0 },
+            { label: "Thấp nhất ngày", data: data.chart.low, borderColor: "rgba(37,99,235,0.25)", borderWidth: 1, pointRadius: 0, fill: "-1", backgroundColor: "rgba(147,197,253,0.28)" },
+          ],
+        },
+        options: {
+          responsive: true,
+          interaction: { mode: "index", intersect: false },
+          plugins: { title: { display: true, text: "Diễn biến Giá đóng cửa, Vùng dao động trong ngày & Đường MA" } },
+          scales: { x: { ticks: { maxTicksLimit: 12 } } },
+        },
+      });
+
+      if (stockPctChart) stockPctChart.destroy();
+      stockPctChart = new Chart(document.getElementById("stockPctChart"), {
+        type: "bar",
+        data: {
+          labels: data.chart.labels,
+          datasets: [{
+            label: "Biến động % / ngày",
+            data: data.chart.pct_daily,
+            backgroundColor: data.chart.pct_daily.map((v) => (v >= 0 ? "#15803d" : "#dc2626")),
+          }],
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false }, title: { display: true, text: "Biến động phần trăm theo từng phiên (%/ngày)" } },
+          scales: { x: { ticks: { maxTicksLimit: 12 } } },
+        },
+      });
+    }
+
+    document.querySelectorAll("#stock-period-btns .pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#stock-period-btns .pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stockPeriod = btn.dataset.period;
+        loadStock();
+      });
+    });
+    document.getElementById("stock-ma").addEventListener("input", loadStock);
+    document.getElementById("stock-tail").addEventListener("input", loadStock);
+
+    // 4. Tab 3: BMI & Hồi quy
+    function updateWidget1() {
+      const h = parseFloat(document.getElementById("w1-h").value);
+      const w = parseFloat(document.getElementById("w1-w").value);
+      document.getElementById("w1-h-val").textContent = h;
+      document.getElementById("w1-w-val").textContent = w;
+      const bmi = w / ((h / 100) ** 2);
+      let cat = "Obese class III (Béo phì độ III)", risk = "Very Severe", color = "#991b1b";
+      if (bmi < 18.5) { cat = "Underweight (Thiếu cân)"; risk = "Low (Thấp)"; color = "#0284c7"; }
+      else if (bmi < 25) { cat = "Normal (Bình thường)"; risk = "Average (Trung bình)"; color = "#16a34a"; }
+      else if (bmi < 30) { cat = "Overweight (Thừa cân)"; risk = "Mildly increased (Tăng nhẹ)"; color = "#d97706"; }
+      else if (bmi < 35) { cat = "Obese class I (Béo phì độ I)"; risk = "Moderate (Trung bình - Cao)"; color = "#ea580c"; }
+      else if (bmi < 40) { cat = "Obese class II (Béo phì độ II)"; risk = "Severe (Nghiêm trọng)"; color = "#dc2626"; }
+
+      document.getElementById("w1-result").innerHTML = `
+        <div><strong>Chỉ số BMI:</strong> <span style="color:${color}; font-size:1.25rem; font-weight:700;">${bmi.toFixed(2)} kg/m²</span></div>
+        <div><strong>Phân loại:</strong> ${cat}</div>
+        <div><strong>Nguy cơ sức khỏe:</strong> <span style="color:${color}; font-weight:600;">${risk}</span></div>
+      `;
+    }
+
+    async function updateWidget2() {
+      const h = document.getElementById("w2-h").value;
+      const w = document.getElementById("w2-w").value;
+      const age = document.getElementById("w2-age").value;
+      const res = await fetch(`/api/predict_chol?height_cm=${h}&weight_kg=${w}&age=${age}`);
+      const d = await res.json();
+      document.getElementById("w2-result").innerHTML = `
+        <div><strong>BMI tính được:</strong> <span style="color:${d.color}; font-weight:700;">${d.bmi} kg/m²</span> — ${d.category}</div>
+        <div><strong>Cholesterol dự đoán:</strong> <span style="color:#1e3557; font-size:1.2rem; font-weight:700;">${d.chol_pred}</span></div>
+        <small style="color:#64748b;">Dự đoán từ mô hình hồi quy 2 biến chol = f(age, bmi).</small>
+      `;
+    }
+
+    async function loadHealth() {
+      const res = await fetch("/api/health");
+      const data = await res.json();
+      document.getElementById("health-corr-text").innerHTML =
+        `Hệ số tương quan Pearson: <strong>r(age, chol) = ${data.corr.age_chol}</strong> (rất mạnh) | <strong>r(bmi, chol) = ${data.corr.bmi_chol}</strong> (trung bình - khá) | <strong>r(age, bmi) = ${data.corr.age_bmi}</strong>.`;
+
+      document.querySelector("#health-models-table tbody").innerHTML = data.models.map((m) => `
+        <tr>
+          <td><strong>${m.name}</strong></td>
+          <td><code>${m.equation}</code></td>
+          <td><strong>${m.r2}</strong></td>
+          <td>${m.rmse}</td>
+        </tr>`).join("");
+
+      new Chart(document.getElementById("healthScatterChart"), {
+        type: "scatter",
+        data: {
+          datasets: [{
+            label: "Quan sát thực tế (Tuổi vs Cholesterol)",
+            data: data.points.map((p) => ({ x: p.age, y: p.chol })),
+            backgroundColor: "#2563eb",
+            pointRadius: 5,
+          }],
+        },
+        options: {
+          responsive: true,
+          plugins: { title: { display: true, text: "Tương quan Tuổi (age) và Cholesterol (r = 0.9367)" } },
+          scales: { x: { title: { display: true, text: "Tuổi (năm)" } }, y: { title: { display: true, text: "Cholesterol" } } },
+        },
+      });
+
+      new Chart(document.getElementById("healthPredChart"), {
+        type: "scatter",
+        data: {
+          datasets: [{
+            label: "Thực tế vs Dự đoán (TH3)",
+            data: data.points.map((p) => ({ x: p.chol, y: p.pred_both })),
+            backgroundColor: "#7c3aed",
+            pointRadius: 5,
+          }],
+        },
+        options: {
+          responsive: true,
+          plugins: { title: { display: true, text: "TH3: Giá trị Thực tế vs Dự đoán (R² = 0.8815)" } },
+          scales: { x: { title: { display: true, text: "Cholesterol thực tế" } }, y: { title: { display: true, text: "Cholesterol dự đoán" } } },
+        },
+      });
+    }
+
+    document.getElementById("w1-h").addEventListener("input", updateWidget1);
+    document.getElementById("w1-w").addEventListener("input", updateWidget1);
+    document.getElementById("w2-btn").addEventListener("click", updateWidget2);
+
+    // 5. Tab 4: GDP & Lạm phát
+    async function loadMacro() {
+      const res = await fetch("/api/macro");
+      const data = await res.json();
+      document.getElementById("macro-summary-text").innerHTML =
+        `Giai đoạn 1996–2024 (29 năm chung): Tăng trưởng GDP duy trì dương toàn bộ 29 năm (bình quân 6.43%/năm), trong khi lạm phát biến động mạnh hơn gấp 3.7 lần. Hệ số tương quan Pearson đồng thời: <strong>r = ${data.pearson_r}</strong>.`;
+
+      document.querySelector("#macro-stats-table tbody").innerHTML = data.stats.map((s) => `
+        <tr>
+          <td><strong>${s.metric}</strong></td>
+          <td>${s.mean}</td>
+          <td>${s.std}</td>
+          <td>${s.median}</td>
+          <td>${s.min}</td>
+          <td>${s.max}</td>
+        </tr>`).join("");
+
+      new Chart(document.getElementById("macroLineChart"), {
+        type: "line",
+        data: {
+          labels: data.years,
+          datasets: [
+            { label: "Lạm phát (%)", data: data.inf, borderColor: "#aa4b1f", backgroundColor: "#aa4b1f", borderWidth: 2.2, tension: 0.15 },
+            { label: "Tăng trưởng GDP (%)", data: data.gdp, borderColor: "#126b74", backgroundColor: "#126b74", borderWidth: 2.2, tension: 0.15 },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: { title: { display: true, text: "Diễn biến Lạm phát và Tăng trưởng GDP Việt Nam (1996–2024)" } },
+          scales: { y: { title: { display: true, text: "Tỷ lệ hằng năm (%)" } } },
+        },
+      });
+
+      new Chart(document.getElementById("macroScatterChart"), {
+        type: "scatter",
+        data: {
+          datasets: [{
+            label: "Các năm 1996–2024 (GDP vs Lạm phát)",
+            data: data.years.map((yr, i) => ({ x: data.gdp[i], y: data.inf[i], year: yr })),
+            backgroundColor: "#126b74",
+            pointRadius: 5.5,
+          }],
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            title: { display: true, text: `Biểu đồ phân tán GDP và Lạm phát (Pearson r = ${data.pearson_r})` },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `Năm ${ctx.raw.year}: GDP ${ctx.raw.x}%, Lạm phát ${ctx.raw.y}%`,
+              },
+            },
+          },
+          scales: {
+            x: { title: { display: true, text: "Tăng trưởng GDP (%)" } },
+            y: { title: { display: true, text: "Lạm phát (%)" } },
+          },
+        },
+      });
+    }
+
+    // Khởi chạy toàn bộ
+    loadBrown();
+    loadStock();
+    updateWidget1();
+    updateWidget2();
+    loadHealth();
+    loadMacro();
+  </script>
+</body>
+</html>
