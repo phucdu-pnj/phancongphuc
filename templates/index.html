@@ -67,58 +67,94 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: DASHBOARD CỔ PHIẾU ==================== -->
+   <!-- ==================== TAB 2: DASHBOARD CỔ PHIẾU ==================== -->
     <section id="tab-stock" class="tab-panel">
       <div class="card">
-        <h2>Bảng điều khiển Phân tích Giá Cổ phiếu <code>abc-28.csv</code> (365 phiên)</h2>
+        <div class="stock-banner">
+          Bảng điều khiển phân tích giá cổ phiếu abc-28 (Dữ liệu 365 ngày)
+        </div>
 
-        <div class="controls-bar">
-          <div class="control-group">
-            <label>Chọn nhanh kỳ:</label>
-            <div class="btn-group" id="stock-period-btns">
-              <button type="button" class="pill active" data-period="ALL">Cả năm</button>
-              <button type="button" class="pill" data-period="Q1">Quý 1</button>
-              <button type="button" class="pill" data-period="Q2">Quý 2</button>
-              <button type="button" class="pill" data-period="Q3">Quý 3</button>
-              <button type="button" class="pill" data-period="Q4">Quý 4</button>
+        <div class="module-box">
+          <div class="module-title">🎛️ MODULE 1: BỘ LỌC &amp; ĐIỀU KHIỂN</div>
+
+          <!-- Hàng 1: Khoảng ngày (Thanh trượt kép) + Chọn nhanh Quý -->
+          <div class="controls-row">
+            <div class="control-group range-group">
+              <label>Khoảng ngày: <strong id="stock-range-text" class="range-badge">01/01/2025 - 31/12/2025</strong></label>
+              <div class="dual-slider">
+                <input type="range" id="stock-start" min="0" max="364" value="0" />
+                <input type="range" id="stock-end" min="0" max="364" value="364" />
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>Chọn nhanh:</label>
+              <div class="btn-group" id="stock-period-btns">
+                <button type="button" class="pill active" data-start="0" data-end="364">Cả năm</button>
+                <button type="button" class="pill" data-start="0" data-end="89">Quý 1</button>
+                <button type="button" class="pill" data-start="90" data-end="180">Quý 2</button>
+                <button type="button" class="pill" data-start="181" data-end="272">Quý 3</button>
+                <button type="button" class="pill" data-start="273" data-end="364">Quý 4</button>
+              </div>
             </div>
           </div>
 
-          <div class="control-group">
-            <label for="stock-ma">Đường MA: <strong id="stock-ma-val">7</strong> ngày</label>
-            <input type="range" id="stock-ma" min="1" max="30" value="7" />
+          <!-- Hàng 2: Đường MA + Số dòng bảng + Nút Xuất CSV & Đặt lại -->
+          <div class="controls-row mt-12">
+            <div class="control-group">
+              <label for="stock-ma">Đường MA (ngày): <strong id="stock-ma-val">7</strong></label>
+              <input type="range" id="stock-ma" min="1" max="30" value="7" />
+            </div>
+
+            <div class="control-group">
+              <label for="stock-tail">Số dòng bảng: <strong id="stock-tail-val">8</strong></label>
+              <input type="range" id="stock-tail" min="5" max="20" value="8" />
+            </div>
+
+            <div class="action-btns">
+              <button type="button" id="btn-export-csv" class="btn-success">⬇ Xuất CSV lọc</button>
+              <button type="button" id="btn-reset-stock" class="btn-warning">↻ Đặt lại</button>
+            </div>
           </div>
 
-          <div class="control-group">
-            <label for="stock-tail">Số dòng bảng: <strong id="stock-tail-val">8</strong></label>
-            <input type="range" id="stock-tail" min="5" max="20" value="8" />
+          <!-- Hàng 3: 3 Checkbox bật/tắt lớp đồ thị -->
+          <div class="checkbox-row mt-12">
+            <label class="chk-label"><input type="checkbox" id="chk-intraday" checked /> Vùng dao động trong ngày</label>
+            <label class="chk-label"><input type="checkbox" id="chk-mc" checked /> Dải 5–95% (150 bước ngẫu nhiên)</label>
+            <label class="chk-label"><input type="checkbox" id="chk-sample" checked /> Đường mô phỏng mẫu</label>
           </div>
         </div>
 
-        <div class="kpi-grid" id="stock-kpis"></div>
+        <div class="module-box mt-16">
+          <div class="module-title">📊 MODULE 2: CHỈ SỐ TỔNG QUAN &amp; BẢNG SỐ LIỆU CHI TIẾT</div>
+          <div class="kpi-grid" id="stock-kpis"></div>
 
-        <div class="chart-box">
-          <canvas id="stockPriceChart" height="105"></canvas>
-        </div>
-        <div class="chart-box mt-16">
-          <canvas id="stockPctChart" height="55"></canvas>
+          <h3 class="mt-16" id="stock-table-title">Bảng số liệu các phiên cuối kỳ đã chọn</h3>
+          <div class="table-wrap">
+            <table id="stock-table">
+              <thead>
+                <tr>
+                  <th>Ngày</th>
+                  <th>Giá đóng cửa</th>
+                  <th>Giá mở cửa</th>
+                  <th>Cao nhất ngày</th>
+                  <th>Thấp nhất ngày</th>
+                  <th>Trung bình ngày</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
 
-        <h3 class="mt-20">Bảng số liệu các phiên cuối kỳ đã chọn</h3>
-        <div class="table-wrap">
-          <table id="stock-table">
-            <thead>
-              <tr>
-                <th>Ngày</th>
-                <th>Giá đóng cửa</th>
-                <th>Giá mở cửa</th>
-                <th>Cao nhất ngày</th>
-                <th>Thấp nhất ngày</th>
-                <th>Trung bình ngày</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+        <div class="module-box mt-16">
+          <div class="module-title">📈 MODULE 3: BIỂU ĐỒ PHÂN TÍCH GIÁ &amp; BIẾN ĐỘNG</div>
+          <div class="chart-box">
+            <canvas id="stockPriceChart" height="105"></canvas>
+          </div>
+          <div class="chart-box mt-16">
+            <canvas id="stockPctChart" height="55"></canvas>
+          </div>
         </div>
       </div>
     </section>
@@ -262,18 +298,44 @@
     }
 
     // 3. Load & cập nhật Tab 2: Cổ phiếu
-    let stockPeriod = "ALL";
     let stockPriceChart = null;
     let stockPctChart = null;
+    let latestFilteredRows = [];
+    let allDatesCache = [];
+
+    function syncRangeLabels() {
+      const sInput = document.getElementById("stock-start");
+      const eInput = document.getElementById("stock-end");
+      let s = parseInt(sInput.value, 10);
+      let e = parseInt(eInput.value, 10);
+      if (s > e) {
+        [s, e] = [e, s];
+      }
+      if (allDatesCache.length === 365) {
+        document.getElementById("stock-range-text").textContent = `${allDatesCache[s]} - ${allDatesCache[e]}`;
+      }
+      // Đồng bộ trạng thái nút Quý
+      document.querySelectorAll("#stock-period-btns .pill").forEach((btn) => {
+        const bs = parseInt(btn.dataset.start, 10);
+        const be = parseInt(btn.dataset.end, 10);
+        btn.classList.toggle("active", bs === s && be === e);
+      });
+      return [s, e];
+    }
 
     async function loadStock() {
+      const [s, e] = syncRangeLabels();
       const ma = document.getElementById("stock-ma").value;
       const tail = document.getElementById("stock-tail").value;
       document.getElementById("stock-ma-val").textContent = ma;
       document.getElementById("stock-tail-val").textContent = tail;
 
-      const res = await fetch(`/api/stock?period=${stockPeriod}&ma=${ma}&tail=${tail}`);
+      const res = await fetch(`/api/stock?start_idx=${s}&end_idx=${e}&ma=${ma}&tail=${tail}`);
       const data = await res.json();
+      allDatesCache = data.all_dates;
+      latestFilteredRows = data.full_filtered;
+      document.getElementById("stock-range-text").textContent = `${allDatesCache[s]} - ${allDatesCache[e]}`;
+
       const k = data.kpi;
       const pctColor = k.pct_change >= 0 ? "#15803d" : "#dc2626";
 
@@ -287,6 +349,9 @@
         <div class="kpi-card"><span>Tăng / Giảm</span><strong>${k.up_days} / ${k.down_days}</strong><small>Tổng ${k.total_days} phiên</small></div>
       `;
 
+      document.getElementById("stock-table-title").textContent =
+        `Bảng số liệu: ${Math.min(tail, k.total_days)} ngày cuối của khoảng đã chọn (${k.total_days} ngày)`;
+
       const tbody = document.querySelector("#stock-table tbody");
       tbody.innerHTML = data.table.map((r) => `
         <tr>
@@ -298,22 +363,41 @@
           <td>${r.mean.toLocaleString()}</td>
         </tr>`).join("");
 
+      const showIntraday = document.getElementById("chk-intraday").checked;
+      const showMc = document.getElementById("chk-mc").checked;
+      const showSample = document.getElementById("chk-sample").checked;
+
+      const datasets = [
+        { label: "Giá đóng cửa", data: data.chart.close, borderColor: "#1d4ed8", borderWidth: 1.8, pointRadius: 0, tension: 0.1 },
+        { label: `MA ${ma} ngày`, data: data.chart.ma, borderColor: "#f97316", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
+      ];
+
+      if (showIntraday) {
+        datasets.push(
+          { label: "Cao nhất ngày", data: data.chart.high, borderColor: "rgba(37,99,235,0.25)", borderWidth: 1, pointRadius: 0 },
+          { label: "Thấp nhất ngày", data: data.chart.low, borderColor: "rgba(37,99,235,0.25)", borderWidth: 1, pointRadius: 0, fill: "-1", backgroundColor: "rgba(147,197,253,0.32)" }
+        );
+      }
+      if (showMc) {
+        datasets.push(
+          { label: "Dải 95% (MC)", data: data.chart.p95, borderColor: "rgba(156,163,175,0.3)", borderWidth: 1, pointRadius: 0 },
+          { label: "Dải 5% (MC)", data: data.chart.p05, borderColor: "rgba(156,163,175,0.3)", borderWidth: 1, pointRadius: 0, fill: "-1", backgroundColor: "rgba(229,231,235,0.55)" }
+        );
+      }
+      if (showSample) {
+        datasets.push(
+          { label: "Đường mô phỏng mẫu", data: data.chart.sample_path, borderColor: "#6b7280", borderWidth: 1.1, borderDash: [4, 4], pointRadius: 0 }
+        );
+      }
+
       if (stockPriceChart) stockPriceChart.destroy();
       stockPriceChart = new Chart(document.getElementById("stockPriceChart"), {
         type: "line",
-        data: {
-          labels: data.chart.labels,
-          datasets: [
-            { label: "Giá đóng cửa", data: data.chart.close, borderColor: "#1d4ed8", borderWidth: 1.8, pointRadius: 0, tension: 0.1 },
-            { label: `MA ${ma} ngày`, data: data.chart.ma, borderColor: "#f97316", borderWidth: 1.8, pointRadius: 0, tension: 0.2 },
-            { label: "Cao nhất ngày", data: data.chart.high, borderColor: "rgba(37,99,235,0.25)", borderWidth: 1, pointRadius: 0 },
-            { label: "Thấp nhất ngày", data: data.chart.low, borderColor: "rgba(37,99,235,0.25)", borderWidth: 1, pointRadius: 0, fill: "-1", backgroundColor: "rgba(147,197,253,0.28)" },
-          ],
-        },
+        data: { labels: data.chart.labels, datasets },
         options: {
           responsive: true,
           interaction: { mode: "index", intersect: false },
-          plugins: { title: { display: true, text: "Diễn biến Giá đóng cửa, Vùng dao động trong ngày & Đường MA" } },
+          plugins: { title: { display: true, text: `Giá đóng cửa (${k.start_date} – ${k.end_date})` } },
           scales: { x: { ticks: { maxTicksLimit: 12 } } },
         },
       });
@@ -339,14 +423,48 @@
 
     document.querySelectorAll("#stock-period-btns .pill").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#stock-period-btns .pill").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        stockPeriod = btn.dataset.period;
+        document.getElementById("stock-start").value = btn.dataset.start;
+        document.getElementById("stock-end").value = btn.dataset.end;
         loadStock();
       });
     });
-    document.getElementById("stock-ma").addEventListener("input", loadStock);
-    document.getElementById("stock-tail").addEventListener("input", loadStock);
+
+    document.getElementById("stock-start").addEventListener("input", syncRangeLabels);
+    document.getElementById("stock-end").addEventListener("input", syncRangeLabels);
+    document.getElementById("stock-start").addEventListener("change", loadStock);
+    document.getElementById("stock-end").addEventListener("change", loadStock);
+    document.getElementById("stock-ma").addEventListener("change", loadStock);
+    document.getElementById("stock-tail").addEventListener("change", loadStock);
+    ["chk-intraday", "chk-mc", "chk-sample"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", loadStock);
+    });
+
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      if (!latestFilteredRows.length) return;
+      const headers = Object.keys(latestFilteredRows[0]);
+      const csvLines = [
+        headers.join(","),
+        ...latestFilteredRows.map((row) => headers.map((h) => row[h]).join(",")),
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `abc28_loc_${latestFilteredRows[0].Ngay.replaceAll("/", "")}_${latestFilteredRows.at(-1).Ngay.replaceAll("/", "")}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btn-reset-stock").addEventListener("click", () => {
+      document.getElementById("stock-start").value = 0;
+      document.getElementById("stock-end").value = 364;
+      document.getElementById("stock-ma").value = 7;
+      document.getElementById("stock-tail").value = 8;
+      document.getElementById("chk-intraday").checked = true;
+      document.getElementById("chk-mc").checked = true;
+      document.getElementById("chk-sample").checked = true;
+      loadStock();
+    });
 
     // 4. Tab 3: BMI & Hồi quy
     function updateWidget1() {
